@@ -1,0 +1,1349 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Лист персонажа — The Unofficial Hollow Knight RPG</title>
+  <style>
+    :root,
+    [data-theme="observia"] {
+      --bg: #130f1f;
+      --bg-glow: #231942;
+      --panel: #1d1730;
+      --panel-alt: #251d3d;
+      --line: #493a73;
+      --gold: #e6c26e;
+      --accent: #b87dff;
+      --accent-text: #140d24;
+      --text: #f3effa;
+      --muted: #b7add1;
+      --danger: #e26d8a;
+    }
+
+    [data-theme="deepnest"] {
+      --bg: #0f1115;
+      --bg-glow: #1b222c;
+      --panel: #161b22;
+      --panel-alt: #1f2630;
+      --line: #374354;
+      --gold: #d9b882;
+      --accent: #7da2c8;
+      --accent-text: #0d1218;
+      --text: #eef2f6;
+      --muted: #9aa7b8;
+      --danger: #e27885;
+    }
+
+    [data-theme="greenpath"] {
+      --bg: #0d1714;
+      --bg-glow: #162e26;
+      --panel: #13231d;
+      --panel-alt: #1b3129;
+      --line: #335c4d;
+      --gold: #e2cb7d;
+      --accent: #6ed4a5;
+      --accent-text: #0b1b14;
+      --text: #eef8f3;
+      --muted: #9ec4b3;
+      --danger: #e57a8a;
+    }
+
+    [data-theme="city"] {
+      --bg: #0e1320;
+      --bg-glow: #192542;
+      --panel: #151d30;
+      --panel-alt: #1d2842;
+      --line: #394d7a;
+      --gold: #e6c87a;
+      --accent: #79b8ff;
+      --accent-text: #0b1324;
+      --text: #eef4ff;
+      --muted: #a6b7d9;
+      --danger: #e5738c;
+    }
+
+    [data-theme="grimm"] {
+      --bg: #1a0d11;
+      --bg-glow: #34131c;
+      --panel: #251218;
+      --panel-alt: #321821;
+      --line: #662c3d;
+      --gold: #f0c27b;
+      --accent: #ff6b81;
+      --accent-text: #1f0a10;
+      --text: #fcf0f2;
+      --muted: #cfa5b0;
+      --danger: #ff8c9b;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, var(--bg-glow) 0%, var(--bg) 55%);
+      color: var(--text);
+      line-height: 1.45;
+      padding-bottom: 84px;
+    }
+
+    .wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 14px;
+    }
+
+    header {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .subtitle {
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 8px;
+    }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .hero-block {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .portrait-box {
+      width: 84px;
+      height: 84px;
+      border-radius: 12px;
+      border: 1px solid var(--gold);
+      background: var(--panel-alt);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      color: var(--muted);
+      font-size: 11px;
+      flex-shrink: 0;
+    }
+
+    .portrait-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .portrait-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 24px;
+      color: var(--text);
+    }
+
+    .meta-line {
+      color: var(--muted);
+      font-size: 14px;
+      margin-top: 2px;
+      min-height: 20px;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .custom-colors {
+      display: none;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--line);
+      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+      gap: 10px;
+    }
+
+    .custom-colors.show {
+      display: grid;
+    }
+
+    .color-field {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--panel-alt);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .color-field input[type="color"] {
+      width: 34px;
+      height: 28px;
+      padding: 0;
+      border: none;
+      border-radius: 6px;
+      background: transparent;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    button, .file-btn, select {
+      background: var(--panel-alt);
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 9px 13px;
+      min-height: 44px;
+      font-size: 14px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    button:hover, .file-btn:hover, select:hover {
+      border-color: var(--gold);
+    }
+
+    .btn-gold {
+      border-color: var(--gold);
+      color: var(--gold);
+      font-weight: 600;
+    }
+
+    .btn-sm {
+      padding: 5px 10px;
+      min-height: 34px;
+      font-size: 12px;
+    }
+
+    .btn-danger {
+      color: var(--danger);
+      border-color: rgba(226, 109, 138, 0.5);
+      padding: 6px 10px;
+      min-height: 38px;
+    }
+
+    .save-status {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 10px;
+    }
+
+    nav.tabs {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    @media (min-width: 720px) {
+      nav.tabs {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 900px) {
+      .grid-2 {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .card h2 {
+      margin: 0 0 10px;
+      font-size: 16px;
+      color: var(--gold);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .hint {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 400;
+    }
+
+    input, textarea {
+      width: 100%;
+      background: rgba(0, 0, 0, 0.25);
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font: inherit;
+      font-size: 14px;
+    }
+
+    input:focus, textarea:focus {
+      outline: none;
+      border-color: var(--gold);
+    }
+
+    textarea {
+      min-height: 92px;
+      resize: vertical;
+    }
+
+    .fields-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+    }
+
+    label.field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .resource-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    @media (min-width: 680px) {
+      .resource-list {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .res-box {
+      background: var(--panel-alt);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px;
+    }
+
+    .res-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .res-name {
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .res-controls {
+      display: grid;
+      grid-template-columns: 46px 1fr auto 1fr 46px;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .res-controls input {
+      text-align: center;
+      padding: 8px 4px;
+      min-height: 44px;
+      font-weight: 600;
+    }
+
+    .res-extra {
+      margin-top: 8px;
+    }
+
+    .item-card {
+      background: var(--panel-alt);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 10px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .item-top {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .stat-row {
+      display: grid;
+      grid-template-columns: 1.3fr 0.7fr 0.7fr 1fr;
+      gap: 6px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .stat-head {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    @media (max-width: 560px) {
+      .stat-row {
+        grid-template-columns: 1fr 1fr;
+        background: var(--panel-alt);
+        padding: 8px;
+        border-radius: 8px;
+      }
+      .stat-head { display: none; }
+    }
+
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 12px;
+    }
+
+    .art-card {
+      background: var(--panel-alt);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 8px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .art-card img {
+      width: 100%;
+      height: 170px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      display: block;
+    }
+
+    .undo-toast {
+      position: fixed;
+      left: 50%;
+      bottom: 18px;
+      transform: translateX(-50%);
+      background: var(--panel);
+      border: 1px solid var(--gold);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 10px 14px;
+      display: none;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+      z-index: 1000;
+      max-width: calc(100vw - 24px);
+    }
+
+    .undo-toast.show {
+      display: flex;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="subtitle">The Unofficial Hollow Knight RPG</div>
+      <div class="header-top">
+        <div class="hero-block">
+          <div class="portrait-box" id="portraitBox">Нет арта</div>
+          <div>
+            <h1 id="titleName">Новый персонаж</h1>
+            <div class="meta-line" id="titleMeta"></div>
+            <div class="portrait-actions">
+              <label class="file-btn btn-sm">
+                Загрузить арт
+                <input type="file" id="portraitInput" accept="image/*" hidden />
+              </label>
+              <button type="button" class="btn-danger btn-sm" id="removePortraitBtn">Убрать арт</button>
+            </div>
+          </div>
+        </div>
+        <div class="toolbar">
+          <select id="themeSelect" title="Палитра листа">
+            <option value="observia">Палитра: Обсервия</option>
+            <option value="deepnest">Палитра: Глубинное гнездо</option>
+            <option value="greenpath">Палитра: Зелёная тропа</option>
+            <option value="city">Палитра: Город Слёз</option>
+            <option value="grimm">Палитра: Кошмар Гримма</option>
+            <option value="custom">Палитра: Свои цвета</option>
+          </select>
+          <button type="button" class="btn-gold" id="exportBtn">Скачать JSON</button>
+          <label class="file-btn">
+            Загрузить JSON
+            <input type="file" id="importInput" accept=".json,application/json" hidden />
+          </label>
+          <button type="button" class="btn-danger" id="resetBtn">Сброс</button>
+        </div>
+      </div>
+      <div class="custom-colors" id="customColorsPanel">
+        <label class="color-field">Фон <input type="color" data-color-key="bg" /></label>
+        <label class="color-field">Свечение <input type="color" data-color-key="bgGlow" /></label>
+        <label class="color-field">Карточки <input type="color" data-color-key="panel" /></label>
+        <label class="color-field">Блоки <input type="color" data-color-key="panelAlt" /></label>
+        <label class="color-field">Рамки <input type="color" data-color-key="line" /></label>
+        <label class="color-field">Заголовки <input type="color" data-color-key="gold" /></label>
+        <label class="color-field">Акцент <input type="color" data-color-key="accent" /></label>
+        <label class="color-field">Текст <input type="color" data-color-key="text" /></label>
+      </div>
+      <div class="save-status" id="saveStatus">Автосохранение включено</div>
+    </header>
+
+    <nav class="tabs">
+      <button type="button" class="tab-btn active" data-tab="combat">Бой и ресурсы</button>
+      <button type="button" class="tab-btn" data-tab="stats">Показатели и черты</button>
+      <button type="button" class="tab-btn" data-tab="paths">Пути и техники</button>
+      <button type="button" class="tab-btn" data-tab="bag">Сумка, арты и дневник</button>
+    </nav>
+
+    <section id="tab-combat" class="tab-panel active">
+      <div class="card">
+        <h2>Паспорт</h2>
+        <div class="fields-row" id="passportFields"></div>
+      </div>
+
+      <div class="card">
+        <h2>Запасы и ресурсы</h2>
+        <div class="resource-list" id="resourcesList"></div>
+      </div>
+
+      <div class="card">
+        <h2>
+          Основы (оружие и защита)
+          <button type="button" id="addGearBtn">+ Добавить</button>
+        </h2>
+        <div id="gearList"></div>
+      </div>
+    </section>
+
+    <section id="tab-stats" class="tab-panel">
+      <div class="card">
+        <h2>Основные показатели <span class="hint">Успех: 5–6 • «.5» = 1 переброс</span></h2>
+        <div class="stat-row stat-head">
+          <div>Характеристика</div>
+          <div>Старт</div>
+          <div>Текущ.</div>
+          <div>Доп. значение</div>
+        </div>
+        <div id="statsList"></div>
+      </div>
+
+      <div class="card">
+        <h2>
+          Черты жучка
+          <button type="button" id="addTraitBtn">+ Добавить черту</button>
+        </h2>
+        <div id="traitsList"></div>
+      </div>
+    </section>
+
+    <section id="tab-paths" class="tab-panel">
+      <div class="card">
+        <h2>
+          Пути и умения
+          <button type="button" id="addPathBtn">+ Добавить путь</button>
+        </h2>
+        <div id="pathsList"></div>
+      </div>
+
+      <div class="card">
+        <h2>
+          Талисманы и амулеты
+          <button type="button" id="addCharmBtn">+ Добавить</button>
+        </h2>
+        <div style="margin-bottom: 10px; max-width: 220px;">
+          <label class="field">
+            Метки талисманов
+            <input type="text" id="charmNotches" />
+          </label>
+        </div>
+        <div id="charmsList"></div>
+      </div>
+
+      <div class="card">
+        <h2>
+          Техники (искусства и тайны)
+          <button type="button" id="addTechBtn">+ Добавить технику</button>
+        </h2>
+        <div style="margin-bottom: 10px; max-width: 220px;">
+          <label class="field">
+            Ячеек техник
+            <input type="text" id="techSlots" />
+          </label>
+        </div>
+        <div id="techsList"></div>
+      </div>
+    </section>
+
+    <section id="tab-bag" class="tab-panel">
+      <div class="card">
+        <h2>Инвентарь и блестяшки</h2>
+        <div class="fields-row" style="margin-bottom: 10px;">
+          <label class="field">
+            Гео
+            <input type="text" id="geoInput" />
+          </label>
+          <label class="field">
+            Нагрузка
+            <input type="text" id="loadInput" />
+          </label>
+        </div>
+        <div class="grid-2">
+          <label class="field">
+            Пояс (3 слота) и снаряжение
+            <textarea id="beltInput" style="min-height: 150px;"></textarea>
+          </label>
+          <label class="field">
+            Рюкзак и трофеи
+            <textarea id="backpackInput" style="min-height: 150px;"></textarea>
+          </label>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>
+          Арты, карты и находки
+          <label class="file-btn">
+            + Добавить арт
+            <input type="file" id="galleryInput" accept="image/*" hidden />
+          </label>
+        </h2>
+        <div class="gallery-grid" id="galleryList"></div>
+      </div>
+
+      <div class="card">
+        <h2>История и путевые заметки</h2>
+        <div class="grid-2">
+          <label class="field">
+            История персонажа
+            <textarea id="backstoryInput" style="min-height: 170px;"></textarea>
+          </label>
+          <label class="field">
+            Путевые заметки — записи приключений
+            <textarea id="notes1Input" style="min-height: 170px;"></textarea>
+          </label>
+          <label class="field">
+            Хроники — персонажи, квесты, слухи
+            <textarea id="notes2Input" style="min-height: 150px;"></textarea>
+          </label>
+          <label class="field">
+            Зарисовки, схемы и пометки
+            <textarea id="notes3Input" style="min-height: 150px;"></textarea>
+          </label>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="undo-toast" id="undoToast">
+    <span id="undoText">Удалено</span>
+    <button type="button" class="btn-gold btn-sm" id="undoBtn">Вернуть</button>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "friends_hk_sheet_v1";
+
+    const DEFAULT_CUSTOM_COLORS = {
+      bg: "#130f1f",
+      bgGlow: "#231942",
+      panel: "#1d1730",
+      panelAlt: "#251d3d",
+      line: "#493a73",
+      gold: "#e6c26e",
+      accent: "#b87dff",
+      text: "#f3effa"
+    };
+
+    const CSS_VAR_MAP = {
+      bg: "--bg",
+      bgGlow: "--bg-glow",
+      panel: "--panel",
+      panelAlt: "--panel-alt",
+      line: "--line",
+      gold: "--gold",
+      accent: "--accent",
+      text: "--text"
+    };
+
+    const DEFAULT_SHEET = {
+      version: 3,
+      theme: "observia",
+      customColors: { ...DEFAULT_CUSTOM_COLORS },
+      portrait: "",
+      passport: {
+        name: "",
+        species: "",
+        milestone: "",
+        sizeWeight: "",
+        skillRank: ""
+      },
+      resources: [
+        { name: "Сердца", current: "", max: "", extraLabel: "Жизн:", extra: "" },
+        { name: "Отвага", current: "", max: "", extraLabel: "", extra: "" },
+        { name: "Выносл.", current: "", max: "", extraLabel: "Слава:", extra: "" },
+        { name: "Дисбаланс", current: "", max: "", extraLabel: "", extra: "" },
+        { name: "Душа", current: "", max: "", extraLabel: "Слава:", extra: "" },
+        { name: "Сущность", current: "", max: "", extraLabel: "", extra: "" }
+      ],
+      gear: [],
+      stats: [
+        { name: "Мощь", start: "", current: "", extraName: "Нагрузка", extraVal: "" },
+        { name: "Проницательность", start: "", current: "", extraName: "Ячейки", extraVal: "" },
+        { name: "Панцирь", start: "", current: "", extraName: "Пояс", extraVal: "" },
+        { name: "Грация", start: "", current: "", extraName: "Переброс", extraVal: "" },
+        { name: "Скорость", start: "", current: "", extraName: "Манёвр.", extraVal: "" },
+        { name: "Привлекательность", start: "", current: "", extraName: "Переброс", extraVal: "" },
+        { name: "Жуть", start: "", current: "", extraName: "Переброс", extraVal: "" },
+        { name: "Голод", start: "", current: "", extraName: "Сытость", extraVal: "" }
+      ],
+      traits: [],
+      pathsList: [],
+      charmNotches: "",
+      charms: [],
+      techSlots: "",
+      techs: [],
+      bag: {
+        geo: "",
+        load: "",
+        belt: "",
+        backpack: ""
+      },
+      gallery: [],
+      diary: {
+        backstory: "",
+        notes1: "",
+        notes2: "",
+        notes3: ""
+      }
+    };
+
+    function clone(obj) {
+      return JSON.parse(JSON.stringify(obj));
+    }
+
+    function mergeSheet(saved) {
+      const base = clone(DEFAULT_SHEET);
+      if (!saved || typeof saved !== "object") return base;
+      let pathsList = base.pathsList;
+      if (Array.isArray(saved.pathsList)) {
+        pathsList = saved.pathsList;
+      } else if (saved.paths && typeof saved.paths === "object") {
+        pathsList = [];
+        if (saved.paths.needleRank || saved.paths.notes) {
+          pathsList.push({ name: "Путь Иглы", rank: saved.paths.needleRank || "", notes: saved.paths.notes || "" });
+        }
+        if (saved.paths.nightmareRank) {
+          pathsList.push({ name: "Путь Кошмаров", rank: saved.paths.nightmareRank || "", notes: "" });
+        }
+        if (saved.paths.magicianRank) {
+          pathsList.push({ name: "Умение", rank: saved.paths.magicianRank || "", notes: "" });
+        }
+      }
+      return {
+        ...base,
+        ...saved,
+        theme: saved.theme || base.theme,
+        customColors: { ...DEFAULT_CUSTOM_COLORS, ...(saved.customColors || {}) },
+        portrait: typeof saved.portrait === "string" ? saved.portrait : "",
+        passport: { ...base.passport, ...(saved.passport || {}) },
+        bag: { ...base.bag, ...(saved.bag || {}) },
+        diary: { ...base.diary, ...(saved.diary || {}) },
+        resources: Array.isArray(saved.resources) ? saved.resources : base.resources,
+        gear: Array.isArray(saved.gear) ? saved.gear : base.gear,
+        stats: Array.isArray(saved.stats) ? saved.stats : base.stats,
+        traits: Array.isArray(saved.traits) ? saved.traits : base.traits,
+        pathsList,
+        charms: Array.isArray(saved.charms) ? saved.charms : base.charms,
+        techs: Array.isArray(saved.techs) ? saved.techs : base.techs,
+        gallery: Array.isArray(saved.gallery) ? saved.gallery : []
+      };
+    }
+
+    let sheet = loadSheet();
+    let undoTimer = null;
+    let undoAction = null;
+
+    function showUndo(label, restoreFn) {
+      undoAction = restoreFn;
+      document.getElementById("undoText").textContent = "Удалено: «" + label + "»";
+      document.getElementById("undoToast").classList.add("show");
+      clearTimeout(undoTimer);
+      undoTimer = setTimeout(() => {
+        document.getElementById("undoToast").classList.remove("show");
+        undoAction = null;
+      }, 7000);
+    }
+
+    document.getElementById("undoBtn").addEventListener("click", () => {
+      if (!undoAction) return;
+      undoAction();
+      undoAction = null;
+      clearTimeout(undoTimer);
+      document.getElementById("undoToast").classList.remove("show");
+      saveSheet();
+      renderAll();
+    });
+
+    function confirmRemoveFromArray(arr, index, label) {
+      const displayName = (label || "").trim() || "элемент";
+      if (!confirm("Точно удалить «" + displayName + "»?")) return;
+      const [removed] = arr.splice(index, 1);
+      saveSheet();
+      renderAll();
+      showUndo(displayName, () => {
+        arr.splice(Math.min(index, arr.length), 0, removed);
+      });
+    }
+
+    function compressImage(file, maxSide = 720, quality = 0.82) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = reject;
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = reject;
+          img.onload = () => {
+            let { width, height } = img;
+            if (width > maxSide || height > maxSide) {
+              const scale = maxSide / Math.max(width, height);
+              width = Math.round(width * scale);
+              height = Math.round(height * scale);
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = width;
+            canvas.height = height;
+            canvas.getContext("2d").drawImage(img, 0, 0, width, height);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function loadSheet() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? mergeSheet(JSON.parse(raw)) : clone(DEFAULT_SHEET);
+      } catch {
+        return clone(DEFAULT_SHEET);
+      }
+    }
+
+    function getContrastText(hex) {
+      const clean = (hex || "").replace("#", "");
+      if (clean.length !== 6) return "#140d24";
+      const r = parseInt(clean.slice(0, 2), 16);
+      const g = parseInt(clean.slice(2, 4), 16);
+      const b = parseInt(clean.slice(4, 6), 16);
+      const brightness = (r * 299 + g * 587 + b * 114) / 1000;
+      return brightness > 145 ? "#121018" : "#f7f5fc";
+    }
+
+    function applyTheme() {
+      const theme = sheet.theme || "observia";
+      const root = document.documentElement;
+      const customPanel = document.getElementById("customColorsPanel");
+      root.setAttribute("data-theme", theme);
+
+      if (theme === "custom") {
+        customPanel.classList.add("show");
+        const colors = { ...DEFAULT_CUSTOM_COLORS, ...(sheet.customColors || {}) };
+        Object.entries(CSS_VAR_MAP).forEach(([key, cssVar]) => {
+          root.style.setProperty(cssVar, colors[key]);
+        });
+        root.style.setProperty("--accent-text", getContrastText(colors.accent));
+        root.style.setProperty("--muted", colors.text + "b3");
+        document.querySelectorAll("[data-color-key]").forEach((picker) => {
+          picker.value = colors[picker.dataset.colorKey] || DEFAULT_CUSTOM_COLORS[picker.dataset.colorKey];
+        });
+      } else {
+        customPanel.classList.remove("show");
+        Object.values(CSS_VAR_MAP).forEach((cssVar) => root.style.removeProperty(cssVar));
+        root.style.removeProperty("--accent-text");
+        root.style.removeProperty("--muted");
+      }
+
+      document.getElementById("themeSelect").value = theme;
+    }
+
+    function saveSheet() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(sheet));
+        const now = new Date().toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+        document.getElementById("saveStatus").textContent = "Сохранено в браузере в " + now;
+      } catch {
+        document.getElementById("saveStatus").textContent = "Память браузера заполнена — убери лишние арты или скачай JSON";
+      }
+      document.getElementById("titleName").textContent = (sheet.passport.name || "").trim() || "Новый персонаж";
+      document.getElementById("titleMeta").textContent = sheet.passport.species || "";
+    }
+
+    function makeInput(value, onInput, placeholder = "", type = "text") {
+      const el = document.createElement("input");
+      el.type = type;
+      el.value = value ?? "";
+      el.placeholder = placeholder;
+      el.addEventListener("input", () => {
+        onInput(el.value);
+        saveSheet();
+      });
+      return el;
+    }
+
+    function makeTextarea(value, onInput, placeholder = "") {
+      const el = document.createElement("textarea");
+      el.value = value ?? "";
+      el.placeholder = placeholder;
+      el.addEventListener("input", () => {
+        onInput(el.value);
+        saveSheet();
+      });
+      return el;
+    }
+
+    function renderAll() {
+      applyTheme();
+      document.getElementById("titleName").textContent = (sheet.passport.name || "").trim() || "Новый персонаж";
+      document.getElementById("titleMeta").textContent = sheet.passport.species || "";
+
+      const portraitBox = document.getElementById("portraitBox");
+      const removePortraitBtn = document.getElementById("removePortraitBtn");
+      portraitBox.innerHTML = "";
+      if (sheet.portrait) {
+        const img = document.createElement("img");
+        img.src = sheet.portrait;
+        img.alt = "Портрет";
+        portraitBox.appendChild(img);
+        removePortraitBtn.style.display = "inline-flex";
+      } else {
+        portraitBox.textContent = "Нет арта";
+        removePortraitBtn.style.display = "none";
+      }
+
+      const passportBox = document.getElementById("passportFields");
+      passportBox.innerHTML = "";
+      [
+        ["name", "Имя"],
+        ["species", "Вид и роль"],
+        ["milestone", "Веха"],
+        ["sizeWeight", "Размер и вес"],
+        ["skillRank", "Умение и ранг"]
+      ].forEach(([key, label]) => {
+        const wrap = document.createElement("label");
+        wrap.className = "field";
+        wrap.textContent = label;
+        wrap.appendChild(makeInput(sheet.passport[key], v => { sheet.passport[key] = v; }));
+        passportBox.appendChild(wrap);
+      });
+
+      const resBox = document.getElementById("resourcesList");
+      resBox.innerHTML = "";
+      sheet.resources.forEach((res) => {
+        const card = document.createElement("div");
+        card.className = "res-box";
+
+        const head = document.createElement("div");
+        head.className = "res-head";
+        const title = document.createElement("div");
+        title.className = "res-name";
+        title.textContent = res.name;
+        head.appendChild(title);
+        card.appendChild(head);
+
+        const ctrls = document.createElement("div");
+        ctrls.className = "res-controls";
+
+        const minus = document.createElement("button");
+        minus.type = "button";
+        minus.textContent = "−1";
+        minus.addEventListener("click", () => {
+          res.current = Number(res.current || 0) - 1;
+          saveSheet();
+          renderAll();
+        });
+
+        const curIn = makeInput(res.current, v => { res.current = v; }, "", "number");
+        const slash = document.createElement("span");
+        slash.textContent = "/";
+        const maxIn = makeInput(res.max, v => { res.max = v; }, "", "number");
+
+        const plus = document.createElement("button");
+        plus.type = "button";
+        plus.textContent = "+1";
+        plus.addEventListener("click", () => {
+          res.current = Number(res.current || 0) + 1;
+          saveSheet();
+          renderAll();
+        });
+
+        ctrls.append(minus, curIn, slash, maxIn, plus);
+        card.appendChild(ctrls);
+
+        if (res.extraLabel) {
+          const ex = document.createElement("label");
+          ex.className = "field res-extra";
+          ex.textContent = res.extraLabel;
+          ex.appendChild(makeInput(res.extra, v => { res.extra = v; }));
+          card.appendChild(ex);
+        }
+        resBox.appendChild(card);
+      });
+
+      const gearList = document.getElementById("gearList");
+      gearList.innerHTML = "";
+      sheet.gear.forEach((item, idx) => {
+        const row = document.createElement("div");
+        row.className = "item-card";
+        const top = document.createElement("div");
+        top.className = "item-top";
+        top.appendChild(makeInput(item.name, v => { item.name = v; }, "Оружие / Броня"));
+        const del = document.createElement("button");
+        del.type = "button";
+        del.className = "btn-danger";
+        del.textContent = "Удалить";
+        del.addEventListener("click", () => confirmRemoveFromArray(sheet.gear, idx, item.name || "снаряжение"));
+        top.appendChild(del);
+        row.appendChild(top);
+
+        const sub = document.createElement("div");
+        sub.className = "fields-row";
+        sub.appendChild(makeInput(item.typeWeight, v => { item.typeWeight = v; }, "Тип / Вес"));
+        sub.appendChild(makeInput(item.damagePu, v => { item.damagePu = v; }, "Урон / ПУ"));
+        sub.appendChild(makeInput(item.diceNotes, v => { item.diceNotes = v; }, "Кубы атаки и свойства"));
+        row.appendChild(sub);
+        gearList.appendChild(row);
+      });
+
+      const statsList = document.getElementById("statsList");
+      statsList.innerHTML = "";
+      sheet.stats.forEach((st) => {
+        const row = document.createElement("div");
+        row.className = "stat-row";
+        row.appendChild(makeInput(st.name, v => { st.name = v; }, "Показатель"));
+        row.appendChild(makeInput(st.start, v => { st.start = v; }, "Старт"));
+        row.appendChild(makeInput(st.current, v => { st.current = v; }, "Текущ."));
+        row.appendChild(makeInput(st.extraVal, v => { st.extraVal = v; }, st.extraName || "Доп."));
+        statsList.appendChild(row);
+      });
+
+      const traitsList = document.getElementById("traitsList");
+      traitsList.innerHTML = "";
+      sheet.traits.forEach((tr, idx) => {
+        const card = document.createElement("div");
+        card.className = "item-card";
+        const top = document.createElement("div");
+        top.className = "item-top";
+        const pair = document.createElement("div");
+        pair.className = "fields-row";
+        pair.appendChild(makeInput(tr.name, v => { tr.name = v; }, "Черта"));
+        pair.appendChild(makeInput(tr.hunger, v => { tr.hunger = v; }, "Голод"));
+        top.appendChild(pair);
+        const del = document.createElement("button");
+        del.type = "button";
+        del.className = "btn-danger";
+        del.textContent = "Удалить";
+        del.addEventListener("click", () => confirmRemoveFromArray(sheet.traits, idx, tr.name || "черта"));
+        top.appendChild(del);
+        card.appendChild(top);
+        card.appendChild(makeInput(tr.effect, v => { tr.effect = v; }, "Эффект"));
+        traitsList.appendChild(card);
+      });
+
+      const pathsList = document.getElementById("pathsList");
+      pathsList.innerHTML = "";
+      sheet.pathsList.forEach((p, idx) => {
+        const card = document.createElement("div");
+        card.className = "item-card";
+        const top = document.createElement("div");
+        top.className = "item-top";
+        const pair = document.createElement("div");
+        pair.className = "fields-row";
+        pair.appendChild(makeInput(p.name, v => { p.name = v; }, "Название пути или умения"));
+        pair.appendChild(makeInput(p.rank, v => { p.rank = v; }, "Ранг"));
+        top.appendChild(pair);
+        const del = document.createElement("button");
+        del.type = "button";
+        del.className = "btn-danger";
+        del.textContent = "Удалить";
+        del.addEventListener("click", () => confirmRemoveFromArray(sheet.pathsList, idx, p.name || "путь"));
+        top.appendChild(del);
+        card.appendChild(top);
+        card.appendChild(makeTextarea(p.notes, v => { p.notes = v; }, "Особенности, бонусы и навыки"));
+        pathsList.appendChild(card);
+      });
+
+      document.getElementById("charmNotches").value = sheet.charmNotches;
+      document.getElementById("techSlots").value = sheet.techSlots;
+
+      const charmsList = document.getElementById("charmsList");
+      charmsList.innerHTML = "";
+      sheet.charms.forEach((ch, idx) => {
+        const card = document.createElement("div");
+        card.className = "item-card";
+        const top = document.createElement("div");
+        top.className = "item-top";
+        const pair = document.createElement("div");
+        pair.className = "fields-row";
+        pair.appendChild(makeInput(ch.name, v => { ch.name = v; }, "Название"));
+        pair.appendChild(makeInput(ch.notches, v => { ch.notches = v; }, "Метки"));
+        top.appendChild(pair);
+        const del = document.createElement("button");
+        del.type = "button";
+        del.className = "btn-danger";
+        del.textContent = "Удалить";
+        del.addEventListener("click", () => confirmRemoveFromArray(sheet.charms, idx, ch.name || "талисман"));
+        top.appendChild(del);
+        card.appendChild(top);
+        card.appendChild(makeInput(ch.effect, v => { ch.effect = v; }, "Свойство талисмана"));
+        charmsList.appendChild(card);
+      });
+
+      const techsList = document.getElementById("techsList");
+      techsList.innerHTML = "";
+      sheet.techs.forEach((t, idx) => {
+        const card = document.createElement("div");
+        card.className = "item-card";
+        const top = document.createElement("div");
+        top.className = "item-top";
+        const pair = document.createElement("div");
+        pair.className = "fields-row";
+        pair.appendChild(makeInput(t.name, v => { t.name = v; }, "Название"));
+        pair.appendChild(makeInput(t.costType, v => { t.costType = v; }, "Цена / Тип"));
+        top.appendChild(pair);
+        const del = document.createElement("button");
+        del.type = "button";
+        del.className = "btn-danger";
+        del.textContent = "Удалить";
+        del.addEventListener("click", () => confirmRemoveFromArray(sheet.techs, idx, t.name || "техника"));
+        top.appendChild(del);
+        card.appendChild(top);
+        card.appendChild(makeTextarea(t.effect, v => { t.effect = v; }, "Описание и эффект"));
+        techsList.appendChild(card);
+      });
+
+      const galleryList = document.getElementById("galleryList");
+      galleryList.innerHTML = "";
+      if (sheet.gallery.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "hint";
+        empty.textContent = "Пока пусто — можно добавить арты, карты или схемы.";
+        galleryList.appendChild(empty);
+      } else {
+        sheet.gallery.forEach((art, idx) => {
+          const card = document.createElement("div");
+          card.className = "art-card";
+          const img = document.createElement("img");
+          img.src = art.src;
+          img.alt = art.caption || "Арт";
+          card.appendChild(img);
+          card.appendChild(makeInput(art.caption, v => { art.caption = v; }, "Подпись к арту"));
+          const del = document.createElement("button");
+          del.type = "button";
+          del.className = "btn-danger btn-sm";
+          del.textContent = "Удалить";
+          del.addEventListener("click", () => confirmRemoveFromArray(sheet.gallery, idx, art.caption || "арт"));
+          card.appendChild(del);
+          galleryList.appendChild(card);
+        });
+      }
+
+      document.getElementById("geoInput").value = sheet.bag.geo;
+      document.getElementById("loadInput").value = sheet.bag.load;
+      document.getElementById("beltInput").value = sheet.bag.belt;
+      document.getElementById("backpackInput").value = sheet.bag.backpack;
+      document.getElementById("backstoryInput").value = sheet.diary.backstory;
+      document.getElementById("notes1Input").value = sheet.diary.notes1;
+      document.getElementById("notes2Input").value = sheet.diary.notes2;
+      document.getElementById("notes3Input").value = sheet.diary.notes3;
+    }
+
+    document.getElementById("themeSelect").addEventListener("change", (e) => {
+      sheet.theme = e.target.value;
+      applyTheme();
+      saveSheet();
+    });
+
+    document.querySelectorAll("[data-color-key]").forEach((picker) => {
+      picker.addEventListener("input", (e) => {
+        if (!sheet.customColors) sheet.customColors = { ...DEFAULT_CUSTOM_COLORS };
+        sheet.customColors[picker.dataset.colorKey] = e.target.value;
+        sheet.theme = "custom";
+        applyTheme();
+        saveSheet();
+      });
+    });
+
+    document.getElementById("portraitInput").addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        sheet.portrait = await compressImage(file, 420, 0.85);
+        saveSheet();
+        renderAll();
+      } catch {
+        alert("Не удалось загрузить картинку.");
+      }
+      e.target.value = "";
+    });
+
+    document.getElementById("removePortraitBtn").addEventListener("click", () => {
+      if (!sheet.portrait) return;
+      if (!confirm("Точно убрать портрет персонажа?")) return;
+      const oldPortrait = sheet.portrait;
+      sheet.portrait = "";
+      saveSheet();
+      renderAll();
+      showUndo("портрет", () => {
+        sheet.portrait = oldPortrait;
+      });
+    });
+
+    document.getElementById("galleryInput").addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const src = await compressImage(file, 800, 0.82);
+        sheet.gallery.push({ src, caption: file.name.replace(/\.[^.]+$/, "") });
+        saveSheet();
+        renderAll();
+      } catch {
+        alert("Не удалось загрузить арт.");
+      }
+      e.target.value = "";
+    });
+
+    document.getElementById("charmNotches").addEventListener("input", e => { sheet.charmNotches = e.target.value; saveSheet(); });
+    document.getElementById("techSlots").addEventListener("input", e => { sheet.techSlots = e.target.value; saveSheet(); });
+    document.getElementById("geoInput").addEventListener("input", e => { sheet.bag.geo = e.target.value; saveSheet(); });
+    document.getElementById("loadInput").addEventListener("input", e => { sheet.bag.load = e.target.value; saveSheet(); });
+    document.getElementById("beltInput").addEventListener("input", e => { sheet.bag.belt = e.target.value; saveSheet(); });
+    document.getElementById("backpackInput").addEventListener("input", e => { sheet.bag.backpack = e.target.value; saveSheet(); });
+    document.getElementById("backstoryInput").addEventListener("input", e => { sheet.diary.backstory = e.target.value; saveSheet(); });
+    document.getElementById("notes1Input").addEventListener("input", e => { sheet.diary.notes1 = e.target.value; saveSheet(); });
+    document.getElementById("notes2Input").addEventListener("input", e => { sheet.diary.notes2 = e.target.value; saveSheet(); });
+    document.getElementById("notes3Input").addEventListener("input", e => { sheet.diary.notes3 = e.target.value; saveSheet(); });
+
+    document.getElementById("addGearBtn").addEventListener("click", () => {
+      sheet.gear.push({ name: "", typeWeight: "", damagePu: "", diceNotes: "" });
+      saveSheet();
+      renderAll();
+    });
+    document.getElementById("addTraitBtn").addEventListener("click", () => {
+      sheet.traits.push({ name: "", hunger: "", effect: "" });
+      saveSheet();
+      renderAll();
+    });
+    document.getElementById("addPathBtn").addEventListener("click", () => {
+      sheet.pathsList.push({ name: "", rank: "", notes: "" });
+      saveSheet();
+      renderAll();
+    });
+    document.getElementById("addCharmBtn").addEventListener("click", () => {
+      sheet.charms.push({ name: "", notches: "", effect: "" });
+      saveSheet();
+      renderAll();
+    });
+    document.getElementById("addTechBtn").addEventListener("click", () => {
+      sheet.techs.push({ name: "", costType: "", effect: "" });
+      saveSheet();
+      renderAll();
+    });
+
+    document.getElementById("exportBtn").addEventListener("click", () => {
+      const slug = (sheet.passport.name || "character").trim().toLowerCase().replace(/[^a-zа-яё0-9]+/gi, "-").replace(/^-|-$/g, "") || "character";
+      const blob = new Blob([JSON.stringify(sheet, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = slug + "-sheet.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById("importInput").addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const parsed = JSON.parse(await file.text());
+        sheet = mergeSheet(parsed);
+        saveSheet();
+        renderAll();
+      } catch {
+        alert("Не удалось прочитать файл. Проверь, что это корректный JSON листа.");
+      }
+      e.target.value = "";
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      if (!confirm("Точно очистить весь лист?")) return;
+      const previousSheet = clone(sheet);
+      sheet = clone(DEFAULT_SHEET);
+      saveSheet();
+      renderAll();
+      showUndo("весь лист", () => {
+        sheet = previousSheet;
+      });
+    });
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>
