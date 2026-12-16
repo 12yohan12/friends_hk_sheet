@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Лист персонажа — The Unofficial Hollow Knight RPG</title>
+  <title>Лист персонажа</title>
   <style>
     :root,
     [data-theme="observia"] {
@@ -336,6 +336,24 @@
       resize: vertical;
     }
 
+    .gear-notes-area {
+      min-height: 96px;
+      max-height: 260px;
+      overflow-y: auto;
+      line-height: 1.45;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .gear-notes-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
     .fields-row {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
@@ -463,6 +481,58 @@
       border-radius: 8px;
       border: 1px solid var(--line);
       display: block;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 1100;
+    }
+
+    .modal-backdrop.show {
+      display: flex;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 680px;
+      max-height: 90vh;
+      background: var(--panel);
+      border: 1px solid var(--gold);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .modal-head h3 {
+      margin: 0;
+      font-size: 16px;
+      color: var(--gold);
+    }
+
+    .modal-textarea {
+      width: 100%;
+      height: 55vh;
+      min-height: 220px;
+      font-size: 15px;
+      line-height: 1.5;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      resize: none;
     }
 
     .undo-toast {
@@ -683,6 +753,16 @@
     </section>
   </div>
 
+  <div class="modal-backdrop" id="textModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 id="modalTitle">Кубы атаки и свойства</h3>
+        <button type="button" class="btn-gold btn-sm" id="closeModalBtn">Готово</button>
+      </div>
+      <textarea class="modal-textarea" id="modalTextarea" placeholder="Опиши кубы атаки, дальность, свойства и особые правила..."></textarea>
+    </div>
+  </div>
+
   <div class="undo-toast" id="undoToast">
     <span id="undoText">Удалено</span>
     <button type="button" class="btn-gold btn-sm" id="undoBtn">Вернуть</button>
@@ -714,7 +794,7 @@
     };
 
     const DEFAULT_SHEET = {
-      version: 3,
+      version: 4,
       theme: "observia",
       customColors: { ...DEFAULT_CUSTOM_COLORS },
       portrait: "",
@@ -723,7 +803,8 @@
         species: "",
         milestone: "",
         sizeWeight: "",
-        skillRank: ""
+        skillRank: "",
+        initiative: ""
       },
       resources: [
         { name: "Сердца", current: "", max: "", extraLabel: "Жизн:", extra: "" },
@@ -810,6 +891,34 @@
     let sheet = loadSheet();
     let undoTimer = null;
     let undoAction = null;
+    let modalUpdateFn = null;
+
+    function openTextModal(title, currentValue, onChange) {
+      modalUpdateFn = onChange;
+      document.getElementById("modalTitle").textContent = title;
+      const area = document.getElementById("modalTextarea");
+      area.value = currentValue ?? "";
+      document.getElementById("textModal").classList.add("show");
+      area.focus();
+    }
+
+    function closeTextModal() {
+      document.getElementById("textModal").classList.remove("show");
+      modalUpdateFn = null;
+      renderAll();
+    }
+
+    document.getElementById("modalTextarea").addEventListener("input", (e) => {
+      if (modalUpdateFn) {
+        modalUpdateFn(e.target.value);
+        saveSheet();
+      }
+    });
+
+    document.getElementById("closeModalBtn").addEventListener("click", closeTextModal);
+    document.getElementById("textModal").addEventListener("click", (e) => {
+      if (e.target.id === "textModal") closeTextModal();
+    });
 
     function showUndo(label, restoreFn) {
       undoAction = restoreFn;
@@ -939,8 +1048,9 @@
       return el;
     }
 
-    function makeTextarea(value, onInput, placeholder = "") {
+    function makeTextarea(value, onInput, placeholder = "", extraClass = "") {
       const el = document.createElement("textarea");
+      if (extraClass) el.className = extraClass;
       el.value = value ?? "";
       el.placeholder = placeholder;
       el.addEventListener("input", () => {
@@ -976,7 +1086,8 @@
         ["species", "Вид и роль"],
         ["milestone", "Веха"],
         ["sizeWeight", "Размер и вес"],
-        ["skillRank", "Умение и ранг"]
+        ["skillRank", "Умение и ранг"],
+        ["initiative", "Инициатива"]
       ].forEach(([key, label]) => {
         const wrap = document.createElement("label");
         wrap.className = "field";
@@ -1058,8 +1169,35 @@
         sub.className = "fields-row";
         sub.appendChild(makeInput(item.typeWeight, v => { item.typeWeight = v; }, "Тип / Вес"));
         sub.appendChild(makeInput(item.damagePu, v => { item.damagePu = v; }, "Урон / ПУ"));
-        sub.appendChild(makeInput(item.diceNotes, v => { item.diceNotes = v; }, "Кубы атаки и свойства"));
         row.appendChild(sub);
+
+        const notesWrap = document.createElement("div");
+        const notesHead = document.createElement("div");
+        notesHead.className = "gear-notes-head";
+        const notesLabel = document.createElement("span");
+        notesLabel.textContent = "Кубы атаки и свойства";
+        const openBtn = document.createElement("button");
+        openBtn.type = "button";
+        openBtn.className = "btn-sm";
+        openBtn.textContent = "Открыть";
+        openBtn.addEventListener("click", () => {
+          const label = (item.name || "").trim() || "Оружие / Броня";
+          openTextModal(label + " — кубы атаки и свойства", item.diceNotes, (v) => {
+            item.diceNotes = v;
+          });
+        });
+        notesHead.append(notesLabel, openBtn);
+        notesWrap.appendChild(notesHead);
+        notesWrap.appendChild(
+          makeTextarea(
+            item.diceNotes,
+            v => { item.diceNotes = v; },
+            "Кубы атаки и свойства",
+            "gear-notes-area"
+          )
+        );
+        row.appendChild(notesWrap);
+
         gearList.appendChild(row);
       });
 
